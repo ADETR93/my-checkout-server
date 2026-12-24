@@ -104,8 +104,8 @@ app.post('/intent/:store', async (req, res) => {
       }
     };
 
-    // Create PaymentIntent
-    const intent = await stripe.paymentIntents.create({
+    // Create PaymentIntent (digital product — no shipping object)
+    const intentData = {
       amount: totalCents,
       currency: CURRENCY,
       metadata: {
@@ -114,13 +114,16 @@ app.post('/intent/:store', async (req, res) => {
         customer_name: customer.name || '',
         items: JSON.stringify(items.map(i => ({
           variant_id: i.variant_id,
-          quantity: i.quantity
+          quantity: i.quantity,
+          title: i.title || ''
         }))),
+        product_type: 'digital',
         shipping_cost: shippingCents
       },
-      receipt_email: customer.email,
-      shipping: shippingDetails
-    });
+      receipt_email: customer.email
+    };
+
+    const intent = await stripe.paymentIntents.create(intentData);
 
     res.json({ client_secret: intent.client_secret });
 
