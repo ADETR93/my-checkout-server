@@ -1,99 +1,367 @@
-(function(){'use strict';
-var R=document.getElementById('sc-root');if(!R)return;
-var A=(R.dataset.api||'').replace(/\/+$/,''),S=R.dataset.store||'',SC=R.dataset.country||'',SN=R.dataset.shop||'';
+(function(){
+"use strict";
+var R=document.getElementById("sc-root");if(!R)return;
+var API=R.dataset.api||"",STORE=R.dataset.store||"",COUNTRY=R.dataset.country||"GB",SHOP=R.dataset.shop||"";
 
-/* ===== INJECT CSS ===== */
-var css=document.createElement('style');
-css.textContent=':root{--sc-a:#1773b0;--sc-bg:#f5f5f5;--sc-c:#fff;--sc-t:#333;--sc-m:#707070;--sc-b:#d9d9d9;--sc-r:5px;--sc-e:#e32c2b;--sc-ok:#16a34a;--sc-f:#1773b0;--sc-sb:#fafafa;--sc-sbb:#e1e1e1}'
-+'.sc-page *{box-sizing:border-box;margin:0;padding:0}.sc-page{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--sc-t);background:#fff;min-height:100vh;line-height:1.5}'
-+'.sc-header{padding:20px 0;border-bottom:1px solid var(--sc-b);margin-bottom:24px}.sc-header-inner{max-width:1100px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between}.sc-store-name{font-size:26px;font-weight:400;color:var(--sc-t);letter-spacing:-.3px}.sc-header-cart{color:var(--sc-m)}.sc-header-cart svg{width:22px;height:22px}'
-+'.sc-wrap{max-width:1100px;margin:0 auto;padding:0 24px 40px;display:flex;gap:0}.sc-main{flex:1;min-width:0;padding-right:48px}.sc-side{width:400px;flex-shrink:0;border-left:1px solid var(--sc-sbb);padding-left:48px;background:var(--sc-sb);margin:-24px -24px -40px 0;padding-top:24px;padding-right:24px;padding-bottom:40px}'
-+'.sc-card{background:transparent;border:none;border-radius:0;padding:0;margin-bottom:28px}.sc-card h2{font-size:18px;font-weight:600;margin-bottom:16px;color:var(--sc-t);letter-spacing:-.2px}.sc-section-divider{border:none;border-top:1px solid var(--sc-b);margin:28px 0}'
-+'.sc-field{margin-bottom:12px;position:relative}.sc-field label{display:block;font-size:12.5px;font-weight:400;color:var(--sc-m);margin-bottom:4px}.sc-field input,.sc-field select{width:100%;padding:11px 12px;border:1px solid var(--sc-b);border-radius:var(--sc-r);font-size:14px;color:var(--sc-t);background:#fff;transition:border-color .15s,box-shadow .15s;-webkit-appearance:none;appearance:none}'
-+'.sc-field select{background-image:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'12\' height=\'8\'%3E%3Cpath d=\'M1 1l5 5 5-5\' stroke=\'%23707070\' stroke-width=\'1.5\' fill=\'none\'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}'
-+'.sc-field input:focus,.sc-field select:focus{outline:none;border-color:var(--sc-f);box-shadow:0 0 0 2px rgba(23,115,176,.2)}.sc-row{display:flex;gap:12px}.sc-row .sc-field{flex:1}.sc-hidden{display:none!important}'
-+'.sc-cc-wrap{display:flex;gap:0;flex-wrap:wrap;border:1px solid var(--sc-b);border-radius:var(--sc-r);overflow:hidden}.sc-cc-f{border:none;border-radius:0;padding:11px 12px;background:#fff;transition:box-shadow .15s}.sc-cc-f.is-focus{box-shadow:inset 0 0 0 2px var(--sc-f);position:relative;z-index:1}.sc-cc-f.is-bad{box-shadow:inset 0 0 0 2px var(--sc-e)}.sc-cc-num{flex:1;min-width:200px;border-bottom:1px solid var(--sc-b)}.sc-cc-exp{flex:1;border-right:1px solid var(--sc-b)}.sc-cc-cvc{flex:1}'
-+'#sc-card-err{color:var(--sc-e);font-size:13px;margin-top:8px;display:none}.sc-card-icons{display:flex;gap:4px;margin-bottom:10px;align-items:center}.sc-card-icons span{font-size:13px;color:var(--sc-t);font-weight:500;margin-right:4px}'
-+'#sc-express{display:none;margin-bottom:0}#sc-express.on{display:block}.sc-express-title{font-size:14px;font-weight:500;color:var(--sc-t);margin-bottom:10px;text-align:center}.sc-or{text-align:center;color:var(--sc-m);font-size:13px;margin:20px 0;position:relative;text-transform:uppercase;letter-spacing:.5px}.sc-or::before,.sc-or::after{content:"";position:absolute;top:50%;width:calc(50% - 20px);height:1px;background:var(--sc-b)}.sc-or::before{left:0}.sc-or::after{right:0}'
-+'.sc-opts label{display:flex;align-items:center;gap:10px;padding:14px;border:1px solid var(--sc-b);border-radius:var(--sc-r);cursor:pointer;font-size:14px}.sc-opts label.sel{border-color:var(--sc-f);background:rgba(23,115,176,.03)}.sc-ship-l{flex:1}.sc-price{font-weight:600}.sc-empty{color:var(--sc-m);font-size:14px;padding:14px;border:1px solid var(--sc-b);border-radius:var(--sc-r);background:var(--sc-sb)}'
-+'.sc-pay{width:100%;padding:16px;background:var(--sc-a);color:#fff;border:none;border-radius:var(--sc-r);font-size:16px;font-weight:600;cursor:pointer;transition:background .15s;letter-spacing:.2px}.sc-pay:hover{background:#145e96}.sc-pay:disabled{opacity:.4;cursor:not-allowed}'
-+'#sc-error{background:#fff6f6;border:1px solid #e32c2b;color:var(--sc-e);padding:14px 16px;border-radius:var(--sc-r);margin-bottom:20px;display:none;font-size:14px}'
-+'.sc-summary h3{font-size:18px;font-weight:600;margin-bottom:16px;color:var(--sc-t);display:none}.sc-line-item{display:flex;align-items:center;padding:12px 0;border-bottom:1px solid var(--sc-sbb);gap:14px}.sc-item-img{width:64px;height:64px;border-radius:8px;border:1px solid var(--sc-b);object-fit:cover;background:#fff;flex-shrink:0}.sc-item-img-wrap{position:relative;flex-shrink:0}.sc-item-qty-badge{position:absolute;top:-8px;right:-8px;background:rgba(114,114,114,.9);color:#fff;font-size:11px;font-weight:600;min-width:20px;height:20px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 5px}'
-+'.sc-item{flex:1;font-size:14px}.sc-item-name{font-weight:500;color:var(--sc-t);line-height:1.4}.sc-item small{display:block;color:var(--sc-m);font-size:12px;margin-top:2px}.sc-r{font-weight:500;font-size:14px;white-space:nowrap;color:var(--sc-t)}.sc-q{display:none}'
-+'.sc-totals{margin-top:16px;padding-top:8px}.sc-tr{display:flex;justify-content:space-between;padding:4px 0;font-size:14px;color:var(--sc-t)}.sc-tr.sc-grand{font-weight:600;font-size:24px;border-top:1px solid var(--sc-sbb);margin-top:12px;padding-top:16px}.sc-cur{font-size:12px;color:var(--sc-m);font-weight:400;margin-right:8px}'
-+'.sc-loading{text-align:center;color:var(--sc-m);padding:20px;font-size:14px}.sc-loading a{color:var(--sc-a)}.sc-busy{opacity:.5;pointer-events:none}'
-+'.sc-secure{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:var(--sc-m);margin-top:16px}.sc-secure svg{width:14px;height:14px}.sc-terms{text-align:center;margin-top:12px}.sc-terms a{font-size:12px;color:var(--sc-a);text-decoration:underline}'
-+'.sc-done{display:none}.sc-done.on{display:block}.sc-done-icon{text-align:center;margin-bottom:20px}.sc-done-icon svg{width:64px;height:64px;color:var(--sc-ok)}.sc-done h2{text-align:center;font-size:22px;margin-bottom:8px}.sc-done .sc-done-sub{text-align:center;color:var(--sc-m);margin-bottom:24px}.sc-done-details{font-size:14px}'
-+'.sc-billing-toggle{display:flex;gap:0;margin-bottom:14px;flex-direction:column}.sc-billing-toggle label{display:flex;align-items:center;gap:8px;padding:14px;border:1px solid var(--sc-b);cursor:pointer;font-size:14px}.sc-billing-toggle label:first-child{border-radius:var(--sc-r) var(--sc-r) 0 0}.sc-billing-toggle label:last-child{border-radius:0 0 var(--sc-r) var(--sc-r);border-top:none}.sc-billing-toggle label.sel{background:rgba(23,115,176,.03)}'
-+'@media(max-width:999px){.sc-wrap{flex-direction:column-reverse;padding:0 16px 40px}.sc-main{padding-right:0}.sc-side{width:100%;border-left:none;padding-left:0;margin:0 0 20px 0;padding-top:16px;padding-right:0;padding-bottom:16px;background:transparent;border-bottom:1px solid var(--sc-sbb)}.sc-header-inner{padding:0 16px}}'
-+'@media(max-width:480px){.sc-cc-wrap{flex-direction:column}.sc-cc-exp,.sc-cc-cvc{border-right:none}.sc-cc-num{border-bottom:1px solid var(--sc-b)}.sc-cc-exp{border-bottom:1px solid var(--sc-b)}.sc-row{flex-direction:column;gap:0}}';
-document.head.appendChild(css);
+/* ── CSS ── */
+var st=document.createElement("style");
+st.textContent=`
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+#sc-root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#333;line-height:1.5;-webkit-font-smoothing:antialiased}
+.sc-wrap{max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;min-height:100vh}
+/* header */
+.sc-hdr{width:100%;display:flex;align-items:center;justify-content:space-between;padding:16px 24px;border-bottom:1px solid #e5e5e5;background:#fff}
+.sc-hdr-left{font-size:18px;font-weight:700;color:#1a1a1a}
+.sc-hdr-right{display:flex;align-items:center;gap:10px;font-size:14px;color:#555}
+.sc-hdr-right svg{flex-shrink:0}
+/* columns */
+.sc-left{flex:1 1 58%;padding:24px 32px 40px;background:#fff}
+.sc-right{flex:1 1 42%;padding:24px 32px 40px;background:#fafafa;border-left:1px solid #e5e5e5}
+/* express checkout */
+.sc-express{margin-bottom:24px}
+.sc-express-title{font-size:14px;font-weight:600;color:#333;margin-bottom:12px}
+.sc-express-btns{display:flex;gap:8px;flex-wrap:wrap}
+.sc-express-btns>div{flex:1;min-width:0}
+.sc-express-or{display:flex;align-items:center;gap:12px;margin:20px 0;color:#888;font-size:13px}
+.sc-express-or::before,.sc-express-or::after{content:"";flex:1;height:1px;background:#ddd}
+#sc-express-mount{min-height:44px}
+/* numbered sections */
+.sc-sec{margin-bottom:24px}
+.sc-sec-hdr{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.sc-num{width:24px;height:24px;border-radius:50%;background:#1a1a1a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.sc-sec-title{font-size:16px;font-weight:600;color:#1a1a1a}
+/* form fields */
+.sc-field{margin-bottom:12px}
+.sc-field label{display:block;font-size:13px;font-weight:500;color:#555;margin-bottom:4px}
+.sc-field input,.sc-field select{width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:6px;font-size:14px;color:#333;background:#fff;outline:none;transition:border .2s}
+.sc-field input:focus,.sc-field select:focus{border-color:#1a1a1a}
+.sc-row{display:flex;gap:12px}
+.sc-row .sc-field{flex:1}
+/* shipping method */
+.sc-ship-box{border:1px solid #d1d5db;border-radius:6px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;background:#f9fafb}
+.sc-ship-box span:first-child{font-size:14px;color:#333}
+.sc-ship-box span:last-child{font-size:14px;font-weight:600;color:#1a1a1a}
+/* payment */
+.sc-pay-secure{display:flex;align-items:center;gap:6px;font-size:13px;color:#555;margin-bottom:14px}
+.sc-cc-opt{border:2px solid #1a1a1a;border-radius:8px;padding:14px 16px;margin-bottom:12px}
+.sc-cc-top{display:flex;align-items:center;justify-content:space-between}
+.sc-cc-left{display:flex;align-items:center;gap:8px}
+.sc-cc-radio{width:18px;height:18px;border-radius:50%;border:2px solid #1a1a1a;display:flex;align-items:center;justify-content:center}
+.sc-cc-radio-dot{width:10px;height:10px;border-radius:50%;background:#1a1a1a}
+.sc-cc-label{font-size:14px;font-weight:500;color:#333}
+.sc-cc-brands{display:flex;gap:4px;align-items:center}
+.sc-cc-brands img,.sc-cc-brands svg{height:24px}
+.sc-cc-fields{margin-top:14px;padding-top:14px;border-top:1px solid #eee}
+.sc-cc-fields .sc-field{margin-bottom:10px}
+#sc-card-num,#sc-card-exp,#sc-card-cvc{padding:10px 12px;border:1px solid #d1d5db;border-radius:6px;background:#fff;min-height:42px}
+/* billing */
+.sc-bill-title{font-size:14px;font-weight:600;color:#333;margin-bottom:10px}
+.sc-bill-opt{border:1px solid #d1d5db;border-radius:8px;overflow:hidden;margin-bottom:12px}
+.sc-bill-row{padding:12px 16px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:background .15s}
+.sc-bill-row:first-child{border-bottom:1px solid #d1d5db}
+.sc-bill-row.active{background:#f3f4f6}
+.sc-bill-row input[type=radio]{accent-color:#1a1a1a;width:16px;height:16px}
+.sc-bill-row label{font-size:14px;color:#333;cursor:pointer}
+.sc-bill-fields{display:none;padding:0 16px 16px}
+.sc-bill-fields.show{display:block}
+/* pay button */
+.sc-pay-btn{width:100%;padding:16px;background:#1a1a1a;color:#fff;border:none;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .2s;margin-top:8px}
+.sc-pay-btn:hover{opacity:.9}
+.sc-pay-btn:disabled{opacity:.5;cursor:not-allowed}
+.sc-pay-note{text-align:center;font-size:12px;color:#888;margin-top:12px;line-height:1.6}
+/* errors */
+.sc-err{background:#fef2f2;border:1px solid #fca5a5;color:#b91c1c;padding:10px 14px;border-radius:6px;font-size:13px;margin-bottom:14px;display:none}
+/* order summary sidebar */
+.sc-os-title{font-size:18px;font-weight:700;color:#1a1a1a;margin-bottom:16px}
+.sc-items{margin-bottom:20px}
+.sc-item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #eee;align-items:center}
+.sc-item:last-child{border-bottom:none}
+.sc-item-img{width:64px;height:64px;border-radius:8px;border:1px solid #e5e5e5;object-fit:cover;position:relative;background:#f5f5f5;overflow:hidden;flex-shrink:0}
+.sc-item-img img{width:100%;height:100%;object-fit:cover}
+.sc-item-badge{position:absolute;top:-6px;right:-6px;background:#555;color:#fff;font-size:11px;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600}
+.sc-item-info{flex:1;min-width:0}
+.sc-item-name{font-size:14px;font-weight:500;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-item-var{font-size:12px;color:#888}
+.sc-item-price{font-size:14px;font-weight:600;color:#1a1a1a;text-align:right;white-space:nowrap}
+/* totals */
+.sc-totals{border-top:1px solid #e5e5e5;padding-top:14px}
+.sc-total-row{display:flex;justify-content:space-between;padding:4px 0;font-size:14px;color:#555}
+.sc-total-row.final{font-size:18px;font-weight:700;color:#1a1a1a;padding-top:12px;margin-top:8px;border-top:1px solid #e5e5e5}
+/* trust badges */
+.sc-trust{margin-top:24px;display:flex;flex-direction:column;gap:10px}
+.sc-trust-item{display:flex;align-items:center;gap:10px;font-size:13px;color:#555}
+.sc-trust-icon{width:28px;height:28px;border-radius:50%;background:#e6f4ea;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+/* footer */
+.sc-footer{width:100%;border-top:1px solid #e5e5e5;padding:16px 24px;background:#fafafa;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px}
+.sc-footer a{font-size:12px;color:#888;text-decoration:underline}
+.sc-footer a:hover{color:#555}
+/* done overlay */
+.sc-done{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(255,255,255,.95);z-index:9999;justify-content:center;align-items:center;flex-direction:column;text-align:center;padding:20px}
+.sc-done h2{font-size:28px;color:#1a1a1a;margin-bottom:8px}
+.sc-done p{font-size:16px;color:#555}
+.sc-done.show{display:flex}
+/* empty */
+.sc-empty{text-align:center;padding:60px 20px;font-size:16px;color:#888}
+/* responsive */
+@media(max-width:768px){
+ .sc-wrap{flex-direction:column}
+ .sc-left,.sc-right{flex:1 1 100%;padding:20px 16px}
+ .sc-right{border-left:none;border-top:1px solid #e5e5e5}
+ .sc-row{flex-direction:column;gap:0}
+ .sc-hdr{padding:12px 16px}
+}
+`;
+document.head.appendChild(st);
 
-/* ===== INJECT HTML ===== */
-R.className='sc-page';
-R.innerHTML='<div class="sc-header"><div class="sc-header-inner"><span class="sc-store-name">'+SN+'</span><span class="sc-header-cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg></span></div></div>'
-+'<div class="sc-checkout"><div class="sc-wrap"><div class="sc-main">'
-+'<div id="sc-error"></div>'
-+'<div id="sc-express"><p class="sc-express-title">Express checkout</p><div id="sc-express-el"></div><div class="sc-or">OR</div></div>'
-+'<form id="sc-form" novalidate>'
-+'<div class="sc-card"><h2>Contact</h2><div class="sc-field"><label for="sc-email">Email</label><input type="email" id="sc-email" name="email" required placeholder="your@email.com" autocomplete="email"></div></div>'
-+'<hr class="sc-section-divider">'
-+'<div class="sc-card"><h2>Delivery</h2>'
-+'<div class="sc-field"><label for="sc-country">Country</label><select id="sc-country" name="country" required><option value="">Select a country</option></select></div>'
-+'<div class="sc-row"><div class="sc-field"><label for="sc-first">First name</label><input type="text" id="sc-first" name="first" required placeholder="First name" autocomplete="given-name"></div><div class="sc-field"><label for="sc-last">Last name</label><input type="text" id="sc-last" name="last" required placeholder="Last name" autocomplete="family-name"></div></div>'
-+'<div class="sc-field"><label for="sc-address1">Address</label><input type="text" id="sc-address1" name="address1" required placeholder="Street address" autocomplete="address-line1"></div>'
-+'<div class="sc-field"><label for="sc-address2">Apartment, suite, etc. (optional)</label><input type="text" id="sc-address2" name="address2" placeholder="Apt, suite, unit" autocomplete="address-line2"></div>'
-+'<div class="sc-row"><div class="sc-field"><label for="sc-city">City</label><input type="text" id="sc-city" name="city" required placeholder="City" autocomplete="address-level2"></div><div class="sc-field"><label for="sc-region" id="sc-region-l">County (optional)</label><input type="text" id="sc-region" name="region" placeholder="County (optional)" autocomplete="address-level1"></div></div>'
-+'<div class="sc-row"><div class="sc-field"><label for="sc-zip" id="sc-zip-l">Postal code</label><input type="text" id="sc-zip" name="zip" required placeholder="Postal code" autocomplete="postal-code"></div><div class="sc-field"><label for="sc-phone">Phone (optional)</label><input type="tel" id="sc-phone" name="phone" placeholder="Phone (optional)" autocomplete="tel"></div></div>'
-+'<div style="margin-top:16px"><h3 style="font-size:15px;font-weight:600;margin-bottom:10px">Shipping method</h3><div id="sc-shipping" class="sc-empty">Enter your shipping address to view available shipping methods.</div></div></div>'
-+'<hr class="sc-section-divider">'
-+'<div class="sc-card"><h2>Payment</h2>'
-+'<p style="font-size:13px;color:var(--sc-m);margin-bottom:10px">All transactions are secure and encrypted.</p>'
-+'<div class="sc-card-icons"><span>Credit card</span></div>'
-+'<div id="sc-pe-box"><div class="sc-cc-wrap"><div class="sc-cc-f sc-cc-num"><div id="sc-card-number"></div></div><div class="sc-cc-f sc-cc-exp"><div id="sc-card-expiry"></div></div><div class="sc-cc-f sc-cc-cvc"><div id="sc-card-cvc"></div></div></div><div id="sc-card-err"></div></div>'
-+'<div id="sc-pe-fallback" style="display:none;color:var(--sc-m);font-size:14px">Loading payment form...</div>'
-+'<div style="margin-top:16px"><h3 style="font-size:14px;font-weight:600;margin-bottom:10px">Billing address</h3>'
-+'<div class="sc-billing-toggle"><label id="sc-bill-a" class="sel"><input type="radio" name="billing" value="same" checked> Same as shipping</label><label id="sc-bill-b"><input type="radio" name="billing" value="diff"> Different address</label></div>'
-+'<div id="sc-bill-fields" style="display:none"><div class="sc-field"><label for="sc-bname">Full name</label><input type="text" id="sc-bname" name="bname" placeholder="Full name"></div><div class="sc-field"><label for="sc-baddress1">Address</label><input type="text" id="sc-baddress1" name="baddress1" placeholder="Street address"></div><div class="sc-row"><div class="sc-field"><label for="sc-bcity">City</label><input type="text" id="sc-bcity" name="bcity" placeholder="City"></div><div class="sc-field"><label for="sc-bzip">Postal code</label><input type="text" id="sc-bzip" name="bzip" placeholder="Postal code"></div></div><div class="sc-field"><label for="sc-bcountry">Country</label><select id="sc-bcountry" name="bcountry"></select></div></div></div></div>'
-+'<button type="submit" class="sc-pay" id="sc-pay-btn" disabled>Pay now</button>'
-+'<div class="sc-secure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg> Secure SSL encrypted checkout</div>'
-+'<div class="sc-terms"><a href="/policies/terms-of-service">Terms and policies</a></div>'
-+'</form></div>'
-+'<div class="sc-side"><div class="sc-card sc-summary"><h3>Order summary</h3><div id="sc-items"><p class="sc-loading">Loading your order...</p></div><div class="sc-totals"><div class="sc-tr"><span>Subtotal</span><span id="sc-subtotal">\u2014</span></div><div class="sc-tr"><span>Shipping</span><span id="sc-ship">\u2014</span></div><div class="sc-tr sc-grand"><span><span class="sc-cur" id="sc-cur"></span>Total</span><span id="sc-grand">\u2014</span></div></div></div></div>'
-+'</div></div>'
-+'<div class="sc-done" id="sc-done"><div class="sc-wrap"><div class="sc-card" style="max-width:600px;margin:40px auto"><div class="sc-done-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><h2>Thank you for your order!</h2><p class="sc-done-sub">Your payment was successful. You will receive a confirmation email shortly.</p><div class="sc-done-details" id="sc-done-info"></div><div style="text-align:center;margin-top:24px"><a href="/collections/all" style="color:var(--sc-a);text-decoration:none;font-weight:600">Continue shopping \u2192</a></div></div></div></div>';
+/* ── SVG icons ── */
+var LOCK_GREEN='<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="#16a34a"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2" stroke="#16a34a" stroke-width="1.5" fill="none"/></svg>';
+var LOCK_WHITE='<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="#fff"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2" stroke="#fff" stroke-width="1.5" fill="none"/></svg>';
+var BAG_ICON='<svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M6 6V4.5a3 3 0 016 0V6" stroke="#555" stroke-width="1.3"/><rect x="3" y="6" width="12" height="10" rx="1.5" stroke="#555" stroke-width="1.3" fill="none"/></svg>';
+var CHECK_GREEN='<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="8" fill="#16a34a"/><path d="M5 8.2l2 2 4-4.4" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var SHIELD_ICON='<svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1L2 3.5V6.5C2 9.5 4 12 7 13c3-1 5-3.5 5-6.5V3.5L7 1z" stroke="#555" stroke-width="1.2" fill="none"/></svg>';
+var VISA_SVG='<svg width="36" height="24" viewBox="0 0 36 24" fill="none"><rect width="36" height="24" rx="3" fill="#f0f0f0"/><path d="M14.5 15.5h-2.2l1.4-8.5h2.2l-1.4 8.5zm5.6-8.3c-.4-.2-1.1-.3-2-.3-2.2 0-3.7 1.1-3.7 2.8 0 1.2 1.1 1.9 2 2.3.9.4 1.2.7 1.2 1.1 0 .6-.7.9-1.4.9-.9 0-1.4-.1-2.2-.5l-.3-.1-.3 2c.5.3 1.5.5 2.5.5 2.3 0 3.8-1.1 3.8-2.9 0-1-.6-1.7-1.9-2.3-.8-.4-1.3-.7-1.3-1.1 0-.4.4-.8 1.3-.8.7 0 1.3.1 1.7.3l.2.1.4-1.9zm5.5.2h-1.7c-.5 0-.9.2-1.1.7l-3.1 7.4h2.2l.4-1.2h2.7l.3 1.2h2l-1.7-8.1zm-2.6 5.2l1.1-3 .6 3h-1.7zM12.1 7l-2 5.8-.2-1.1c-.4-1.3-1.6-2.8-2.9-3.5l1.9 7.3h2.2l3.3-8.5h-2.3z" fill="#1a1f71"/><path d="M8.3 7H5l0 .2c2.6.7 4.4 2.3 5.1 4.2L9.4 7.7c-.1-.5-.5-.7-1.1-.7z" fill="#f9a533"/></svg>';
+var MC_SVG='<svg width="36" height="24" viewBox="0 0 36 24" fill="none"><rect width="36" height="24" rx="3" fill="#f0f0f0"/><circle cx="14" cy="12" r="6" fill="#eb001b"/><circle cx="22" cy="12" r="6" fill="#f79e1b"/><path d="M18 7.5a6 6 0 010 9 6 6 0 000-9z" fill="#ff5f00"/></svg>';
+var AMEX_SVG='<svg width="36" height="24" viewBox="0 0 36 24" fill="none"><rect width="36" height="24" rx="3" fill="#2e77bc"/><text x="18" y="14" text-anchor="middle" font-size="7" font-weight="bold" fill="#fff" font-family="Arial">AMEX</text></svg>';
 
-/* ===== CHECKOUT LOGIC ===== */
-var F=document.getElementById('sc-form'),PB=document.getElementById('sc-pay-btn'),EB=document.getElementById('sc-error'),IB=document.getElementById('sc-items'),eS=document.getElementById('sc-subtotal'),eSh=document.getElementById('sc-ship'),eG=document.getElementById('sc-grand'),eC=document.getElementById('sc-cur'),sB=document.getElementById('sc-shipping'),cS=document.getElementById('sc-country'),peB=document.getElementById('sc-pe-box'),peF=document.getElementById('sc-pe-fallback'),exW=document.getElementById('sc-express'),bF=document.getElementById('sc-bill-fields'),bS=document.getElementById('sc-bcountry');
-var cart=null,cfg=null,fmt=null,sJ=null,sK='',els=null,pe=null,cE=null,cC=null,exE=null,exEl=null,exA=false,lI={sig:'',secret:''},BN=false;
-var QS=new URLSearchParams(location.search),DN=QS.get('stripe_success')==='1'&&QS.get('redirect_status')!=='failed',RU=location.origin+location.pathname+'?stripe_success=1';
-function $(c){return fmt?fmt.format(c/100):(c/100).toFixed(2)}
-function sE(m){EB.textContent=m;EB.style.display='block';window.scrollTo({top:0,behavior:'smooth'})}
-function cE2(){EB.style.display='none'}
-function sO(cu){try{sessionStorage.setItem('sc_order',JSON.stringify({currency:cart.currency||'',subtotal:cart.items_subtotal_price,shipping:sC(cart.items_subtotal_price,cS.value),items:cart.items.map(function(i){return{title:i.product_title||i.title,variant:i.variant_title,qty:i.quantity,price:i.final_line_price}}),customer:cu,ts:Date.now()}))}catch(e){}}
-function sD(){document.querySelector('.sc-checkout').style.display='none';var d=document.getElementById('sc-done');d.classList.add('on');try{fetch('/cart/clear.js',{method:'POST',headers:{'Content-Type':'application/json'}})}catch(e){}
-var info=document.getElementById('sc-done-info');try{var o=JSON.parse(sessionStorage.getItem('sc_order')||'{}');if(!o.items){info.innerHTML='<p>Your order has been placed.</p>';return}var fD;try{fD=new Intl.NumberFormat('en',{style:'currency',currency:o.currency||'GBP'})}catch(e){fD=null}var m=function(c){return fD?fD.format(c/100):(c/100).toFixed(2)};
-var h='';h+='<div class="sc-tr"><span>Payment reference</span><span>'+(QS.get('payment_intent')||'\u2014')+'</span></div>';h+='<div class="sc-tr"><span>Date</span><span>'+new Date().toLocaleDateString()+'</span></div>';if(o.customer&&o.customer.email)h+='<div class="sc-tr"><span>Email</span><span>'+o.customer.email+'</span></div>';h+='<hr style="margin:12px 0;border:none;border-top:1px solid var(--sc-b)">';o.items.forEach(function(i){h+='<div class="sc-tr"><span>'+i.title+(i.variant&&i.variant!=='Default Title'?' \u2014 '+i.variant:'')+' \u00d7 '+i.qty+'</span><span>'+m(i.price)+'</span></div>'});h+='<div class="sc-tr"><span>Shipping</span><span>'+(o.shipping===0?'Free':m(o.shipping))+'</span></div>';h+='<div class="sc-tr sc-grand"><span>Total</span><span>'+m(o.subtotal+(o.shipping||0))+'</span></div>';if(o.customer){h+='<hr style="margin:12px 0;border:none;border-top:1px solid var(--sc-b)">';h+='<p style="font-size:13px;color:var(--sc-m)">Shipping to: '+[o.customer.name,o.customer.address1,o.customer.city,o.customer.zip,o.customer.country].filter(Boolean).join(', ')+'</p>'}info.innerHTML=h}catch(e){info.innerHTML='<p>Your order has been placed successfully.</p>'}}
-function sC(st,co){if(!cfg||!cfg.shipping)return 0;var s=cfg.shipping,sub=st/100;if(s.freeOver!=null&&sub>=s.freeOver)return 0;var v=(s.byCountry&&s.byCountry[co]!=null)?s.byCountry[co]:s.default;return Math.round((v||0)*100)}
-function tM(){if(!cart)return 0;return cart.items_subtotal_price+sC(cart.items_subtotal_price,cS.value)}
-function rT(){var sub=cart.items_subtotal_price;eS.textContent=$(sub);var c=cS.value,aO=c&&F.elements.address1.value.trim()&&F.elements.city.value.trim();if(!c||!aO){eSh.textContent='\u2014';eG.textContent=$(sub);sB.className='sc-empty';sB.textContent='Enter your shipping address to view available shipping methods.';return}var sh=sC(sub,c),lb=(cfg.shipping&&cfg.shipping.label)||'Standard shipping';eSh.textContent=sh===0?'Free':$(sh);eG.textContent=$(sub+sh);if(exE)try{exE.update({amount:Math.max(sub+sh,100)})}catch(e){}sB.className='sc-opts';sB.innerHTML='<label class="sc-opt sel"><input type="radio" checked><span class="sc-ship-l"></span><span class="sc-price"></span></label>';sB.querySelector('.sc-ship-l').textContent=lb;sB.querySelector('.sc-price').textContent=sh===0?'Free':$(sh)}
-function rI(){IB.textContent='';cart.items.forEach(function(i){var r=document.createElement('div');r.className='sc-line-item';if(i.image){var w=document.createElement('div');w.className='sc-item-img-wrap';var im=document.createElement('img');im.className='sc-item-img';im.src=i.image;im.alt=i.product_title||i.title;im.onerror=function(){this.style.display='none'};var b=document.createElement('span');b.className='sc-item-qty-badge';b.textContent=i.quantity;w.appendChild(im);w.appendChild(b);r.appendChild(w)}var inf=document.createElement('span');inf.className='sc-item';var n=document.createElement('span');n.className='sc-item-name';n.textContent=i.product_title||i.title;inf.appendChild(n);if(i.variant_title&&i.variant_title!=='Default Title'){var sm=document.createElement('small');sm.textContent=i.variant_title;inf.appendChild(sm)}var p=document.createElement('span');p.className='sc-r';p.textContent=$(i.final_line_price);r.appendChild(inf);r.appendChild(p);IB.appendChild(r)})}
-function sEm(){IB.innerHTML='<p class="sc-loading">Your cart is empty. <a href="/collections/all">Continue shopping</a></p>';eS.textContent=$(0);eG.textContent=$(0);PB.disabled=true}
-function fC(){var nm;try{nm=new Intl.DisplayNames(['en'],{type:'region'})}catch(e){nm=null}cS.textContent='';var o0=document.createElement('option');o0.value='';o0.textContent='Select a country';o0.disabled=true;o0.selected=true;cS.appendChild(o0);(cfg.countries||[]).forEach(function(cd){var o=document.createElement('option');o.value=cd;o.textContent=nm?(nm.of(cd)||cd):cd;cS.appendChild(o)});if(SC&&(cfg.countries||[]).indexOf(SC.toUpperCase())>-1)cS.value=SC.toUpperCase()}
-function fBC(){bS.textContent='';Array.prototype.forEach.call(cS.options,function(o){var n=document.createElement('option');n.value=o.value;n.textContent=o.textContent;bS.appendChild(n)});bS.value=cS.value}
-var rgI=document.getElementById('sc-region'),rgL=document.getElementById('sc-region-l'),zpI=document.getElementById('sc-zip'),zpL=document.getElementById('sc-zip-l');
-function aAF(){var c=cS.value||'',isG=c==='GB';rgL.textContent=isG?'County (optional)':'State / Region (optional)';rgI.placeholder=rgL.textContent;zpL.textContent=isG?'Postcode':'Postal code';zpI.placeholder=zpL.textContent}
-cS.addEventListener('change',function(){aAF();if(cart&&cfg)rT()});['address1','city'].forEach(function(k){F.elements[k].addEventListener('input',function(){if(cart&&cfg)rT()})});
-function bD(){var r=F.querySelector('input[name=billing]:checked');return!!r&&r.value==='diff'}
-F.querySelectorAll('input[name=billing]').forEach(function(r){r.addEventListener('change',function(){var d=bD();document.getElementById('sc-bill-a').classList.toggle('sel',!d);document.getElementById('sc-bill-b').classList.toggle('sel',d);bF.style.display=d?'block':'none';['bname','baddress1','bcity','bzip'].forEach(function(k){F.elements[k].required=d})})});
-function lSJ(cb){if(window.Stripe)return cb();var sc=document.createElement('script');sc.src='https://js.stripe.com/v3/';document.head.appendChild(sc);sc.addEventListener('load',function(){if(window.Stripe)cb()});var iv=setInterval(function(){if(window.Stripe){clearInterval(iv);cb()}},100);setTimeout(function(){clearInterval(iv)},30000)}
-function iE(){var key=cfg&&cfg.publishableKey;if(pe||!cart||!key)return;lSJ(function(){if(pe)return;try{sJ=window.Stripe(key);sK=key;var font=getComputedStyle(R).fontFamily||'sans-serif',ink=getComputedStyle(R).color||'#1a1a1a';els=sJ.elements({locale:'en'});var st={base:{fontFamily:font,fontSize:'15px',fontWeight:'400',color:ink,'::placeholder':{color:'#8a8a8a'}},invalid:{color:'#dc2626'}};var num=els.create('cardNumber',{style:st,showIcon:true}),exp=els.create('cardExpiry',{style:st}),cvc=els.create('cardCvc',{style:st});peB.style.display='block';peF.style.display='none';num.mount('#sc-card-number');exp.mount('#sc-card-expiry');cvc.mount('#sc-card-cvc');var eEl=document.getElementById('sc-card-err'),errs={};[[num,'#sc-card-number'],[exp,'#sc-card-expiry'],[cvc,'#sc-card-cvc']].forEach(function(p){var box=document.querySelector(p[1]).closest('.sc-cc-f');p[0].on('focus',function(){box.classList.add('is-focus')});p[0].on('blur',function(){box.classList.remove('is-focus')});p[0].on('change',function(ev){box.classList.toggle('is-bad',!!ev.error);errs[p[1]]=ev.error?ev.error.message:'';var m=errs['#sc-card-number']||errs['#sc-card-expiry']||errs['#sc-card-cvc']||'';eEl.textContent=m;eEl.style.display=m?'block':'none'})});pe=num;cE=exp;cC=cvc;iEx()}catch(e){pe=null;els=null;sJ=null;peB.style.display='none';peF.style.display=''}})}
-function iEx(){if(!sJ||!cart||exEl)return;try{exE=sJ.elements({mode:'payment',amount:Math.max(tM(),100),currency:(cart.currency||'gbp').toLowerCase()});exEl=exE.create('expressCheckout',{buttonType:{applePay:'buy',googlePay:'buy'}});exEl.on('ready',function(ev){if(ev.availablePaymentMethods){exA=true;exW.classList.add('on')}});exEl.on('click',function(ev){ev.resolve({emailRequired:true,phoneNumberRequired:false,billingAddressRequired:true,shippingAddressRequired:false})});exEl.on('confirm',function(ev){var bd=ev.billingDetails||{},body={items:cart.items.map(function(i){return{variant_id:i.variant_id,quantity:i.quantity,price:i.final_price}}),customer:{name:bd.name||'',email:bd.email||'',address1:(bd.address&&bd.address.line1)||'',address2:(bd.address&&bd.address.line2)||'',city:(bd.address&&bd.address.city)||'',zip:(bd.address&&bd.address.postal_code)||'',country:(bd.address&&bd.address.country)||cS.value||''}};sO(body.customer);fetch(A+'/intent/'+encodeURIComponent(S),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}})}).then(function(x){if(!x.ok||!x.d.client_secret)throw new Error(x.d.error||'Payment failed');return sJ.confirmPayment({elements:exE,clientSecret:x.d.client_secret,confirmParams:{return_url:RU}})}).then(function(r){if(r.error)throw new Error(r.error.message||'Payment failed')}).catch(function(err){sE(err.message)})});exEl.mount('#sc-express-el')}catch(e){}}
-F.addEventListener('submit',function(e){e.preventDefault();cE2();if(!F.checkValidity()){F.reportValidity();return}PB.disabled=true;var orig=PB.textContent;PB.textContent='Please wait\u2026';function fail(msg){sE(msg||'Something went wrong. Please try again.');PB.disabled=false;PB.textContent=orig}if(!pe||!els){fail('Payment form is still loading. Please wait a moment.');return}var fd=new FormData(F),v=function(k){return String(fd.get(k)||'').trim()},cu={name:(v('first')+' '+v('last')).trim(),email:v('email'),phone:v('phone'),address1:v('address1'),address2:v('address2'),city:v('city'),zip:v('zip'),country:v('country')},items=cart.items.map(function(i){return{variant_id:i.variant_id,quantity:i.quantity,price:i.final_price,title:i.product_title||i.title}}),diff=bD(),bil=diff?{name:v('bname'),address1:v('baddress1'),city:v('bcity'),zip:v('bzip'),country:v('bcountry')}:null;sO(cu);var body={items:items,customer:cu,billing:bil},sig=JSON.stringify(body);(lI.sig===sig&&lI.secret?Promise.resolve(lI.secret):fetch(A+'/intent/'+encodeURIComponent(S),{method:'POST',headers:{'Content-Type':'application/json'},body:sig}).then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}})}).then(function(x){if(!x.ok||!x.d.client_secret)throw new Error(x.d.error||'Something went wrong');lI={sig:sig,secret:x.d.client_secret};return x.d.client_secret})).then(function(secret){PB.textContent='Processing\u2026';var b=diff?bil:{name:cu.name,address1:cu.address1,address2:cu.address2,city:cu.city,zip:cu.zip,country:cu.country},bd={name:b.name,email:cu.email,address:{line1:b.address1,line2:b.address2||'',city:b.city,postal_code:b.zip,country:b.country}};if(cu.phone)bd.phone=cu.phone;return sJ.confirmCardPayment(secret,{payment_method:{card:pe,billing_details:bd},return_url:RU})}).then(function(r){if(r.error)throw new Error(r.error.message||'Payment failed');window.location.href=RU+'&payment_intent='+r.paymentIntent.id}).catch(function(err){fail(err.message)})});
-function aC(c){if(c&&c.enabled===false){location.replace('/cart');return}cfg=c;fC();fBC();rT();PB.disabled=false;iE()}
-function lC(at){var CK='sc_cfg_'+S;if(at===0){try{var ca=JSON.parse(localStorage.getItem(CK)||'null');if(ca&&ca.countries&&ca.countries.length)aC(ca)}catch(e){}}fetch(A+'/config/'+encodeURIComponent(S)).then(function(r){if(!r.ok)throw new Error('config '+r.status);return r.json()}).then(function(c){cE2();try{localStorage.setItem(CK,JSON.stringify(c))}catch(e){}aC(c)}).catch(function(){if(cfg)return;if(at<3){setTimeout(function(){lC(at+1)},4000);return}sE('Could not connect to payment server. Please refresh the page.')})}
-var lT=null,lL='';function sLd(){if(!cart||!cart.items||!cart.items.length)return;var fd=new FormData(F),v=function(k){return String(fd.get(k)||'').trim()},em=v('email');if(!/^\S+@\S+\.\S+$/.test(em))return;var pl={items:cart.items.map(function(i){return{variant_id:i.variant_id,quantity:i.quantity}}),customer:{email:em,name:(v('first')+' '+v('last')).trim(),country:v('country')}},sg=JSON.stringify(pl);if(sg===lL)return;lL=sg;try{fetch(A+'/lead/'+encodeURIComponent(S),{method:'POST',headers:{'Content-Type':'application/json'},body:sg,keepalive:true}).catch(function(){})}catch(e){}}
-function schL(){clearTimeout(lT);lT=setTimeout(sLd,1500)}
-['email','first','last','phone','address1','city','zip'].forEach(function(id){var el=F.elements[id];if(el)el.addEventListener('blur',schL)});
-function load(){if(DN){sD();return}if(QS.get('redirect_status')==='failed')sE('Your payment was not completed. Please try again.');if(!A||!S){sE('Checkout is not configured.');return}var qs=new URLSearchParams(location.search),bv=parseInt(qs.get('buy_now'),10);BN=!!bv;var cp;if(bv){var bq=Math.max(1,Math.min(99,parseInt(qs.get('qty'),10)||1));cp=Promise.all([fetch('/products/'+encodeURIComponent(qs.get('handle')||'')+'.js').then(function(r){return r.json()}),fetch('/cart.js',{headers:{Accept:'application/json'}}).then(function(r){return r.json()})]).then(function(x){var p=x[0],v=(p.variants||[]).filter(function(z){return z.id===bv})[0];if(!v)return{items:[],currency:x[1].currency};var pi='';if(v.featured_image&&v.featured_image.src)pi=v.featured_image.src;else if(p.images&&p.images.length)pi=p.images[0];if(pi&&pi.indexOf('//')===0)pi='https:'+pi;return{currency:x[1].currency,items_subtotal_price:v.price*bq,items:[{variant_id:v.id,quantity:bq,product_title:p.title,variant_title:v.title,final_price:v.price,final_line_price:v.price*bq,image:pi}]}})}else{cp=fetch('/cart.js',{headers:{Accept:'application/json'}}).then(function(r){return r.json()})}cp.then(function(c){cart=c;if(!cart.items||!cart.items.length){try{fmt=new Intl.NumberFormat('en',{style:'currency',currency:cart.currency})}catch(e){}sEm();return}try{fmt=new Intl.NumberFormat('en',{style:'currency',currency:cart.currency})}catch(e){}eC.textContent=cart.currency;rI();rT();lC(0);iE()}).catch(function(){sE('Could not load your order. Please refresh the page.')})}
-load()})();
+/* ── HTML ── */
+R.innerHTML=`
+<div class="sc-wrap">
+ <div class="sc-hdr">
+  <div class="sc-hdr-left">${SHOP||"Store"}</div>
+  <div class="sc-hdr-right">${LOCK_GREEN}<span>Secure checkout</span>${BAG_ICON}</div>
+ </div>
+ <div class="sc-left">
+  <!-- Express checkout -->
+  <div class="sc-express">
+   <div class="sc-express-title">Express checkout</div>
+   <div id="sc-express-mount"></div>
+   <div class="sc-express-or">OR</div>
+  </div>
+  <div id="sc-err" class="sc-err"></div>
+  <!-- 1 Contact -->
+  <div class="sc-sec">
+   <div class="sc-sec-hdr"><div class="sc-num">1</div><div class="sc-sec-title">Contact</div></div>
+   <div class="sc-field"><label>Email</label><input type="email" id="sc-email" placeholder="Email address" autocomplete="email"></div>
+  </div>
+  <!-- 2 Delivery -->
+  <div class="sc-sec">
+   <div class="sc-sec-hdr"><div class="sc-num">2</div><div class="sc-sec-title">Delivery</div></div>
+   <div class="sc-field"><label>Country / Region</label><select id="sc-country" autocomplete="country"></select></div>
+   <div class="sc-row">
+    <div class="sc-field"><label>First name</label><input id="sc-first" placeholder="First name" autocomplete="given-name"></div>
+    <div class="sc-field"><label>Last name</label><input id="sc-last" placeholder="Last name" autocomplete="family-name"></div>
+   </div>
+   <div class="sc-field"><label>Address</label><input id="sc-addr" placeholder="Address" autocomplete="address-line1"></div>
+   <div class="sc-field"><label>Apartment, suite, etc. (optional)</label><input id="sc-addr2" placeholder="Apartment, suite, etc." autocomplete="address-line2"></div>
+   <div class="sc-row">
+    <div class="sc-field"><label>City</label><input id="sc-city" placeholder="City" autocomplete="address-level2"></div>
+    <div class="sc-field"><label>Postal code</label><input id="sc-zip" placeholder="Postal code" autocomplete="postal-code"></div>
+   </div>
+   <div class="sc-field"><label>Phone (optional)</label><input id="sc-phone" type="tel" placeholder="Phone" autocomplete="tel"></div>
+  </div>
+  <!-- 3 Shipping method -->
+  <div class="sc-sec">
+   <div class="sc-sec-hdr"><div class="sc-num">3</div><div class="sc-sec-title">Shipping method</div></div>
+   <div class="sc-ship-box"><span>Free shipping</span><span>Free</span></div>
+  </div>
+  <!-- 4 Payment -->
+  <div class="sc-sec">
+   <div class="sc-sec-hdr"><div class="sc-num">4</div><div class="sc-sec-title">Payment</div></div>
+   <div class="sc-pay-secure">${SHIELD_ICON} All transactions are secure and encrypted</div>
+   <div class="sc-cc-opt">
+    <div class="sc-cc-top">
+     <div class="sc-cc-left"><div class="sc-cc-radio"><div class="sc-cc-radio-dot"></div></div><span class="sc-cc-label">Credit card</span></div>
+     <div class="sc-cc-brands">${VISA_SVG}${MC_SVG}${AMEX_SVG}</div>
+    </div>
+    <div class="sc-cc-fields">
+     <div class="sc-field"><label>Card number</label><div id="sc-card-num"></div></div>
+     <div class="sc-row">
+      <div class="sc-field"><label>Expiration date</label><div id="sc-card-exp"></div></div>
+      <div class="sc-field"><label>Security code</label><div id="sc-card-cvc"></div></div>
+     </div>
+    </div>
+   </div>
+   <!-- billing -->
+   <div class="sc-bill-title">Billing address</div>
+   <div class="sc-bill-opt">
+    <div class="sc-bill-row active" data-v="same"><input type="radio" name="sc-bill" id="sc-bill-same" checked><label for="sc-bill-same">Same as shipping address</label></div>
+    <div class="sc-bill-row" data-v="diff"><input type="radio" name="sc-bill" id="sc-bill-diff"><label for="sc-bill-diff">Use a different billing address</label></div>
+   </div>
+   <div id="sc-bill-fields" class="sc-bill-fields">
+    <div class="sc-field"><label>Country / Region</label><select id="sc-bcountry" autocomplete="country"></select></div>
+    <div class="sc-row">
+     <div class="sc-field"><label>First name</label><input id="sc-bfirst" placeholder="First name"></div>
+     <div class="sc-field"><label>Last name</label><input id="sc-blast" placeholder="Last name"></div>
+    </div>
+    <div class="sc-field"><label>Address</label><input id="sc-baddr" placeholder="Address"></div>
+    <div class="sc-field"><label>Apartment, suite, etc. (optional)</label><input id="sc-baddr2" placeholder="Apartment, suite, etc."></div>
+    <div class="sc-row">
+     <div class="sc-field"><label>City</label><input id="sc-bcity" placeholder="City"></div>
+     <div class="sc-field"><label>Postal code</label><input id="sc-bzip" placeholder="Postal code"></div>
+    </div>
+   </div>
+  </div>
+  <button class="sc-pay-btn" id="sc-pay">${LOCK_WHITE} Pay now</button>
+  <p class="sc-pay-note">Your payment is processed securely by Stripe.<br>We never see or store your card details.</p>
+ </div>
+ <!-- Right: Order Summary -->
+ <div class="sc-right">
+  <div class="sc-os-title">Order summary</div>
+  <div id="sc-items" class="sc-items"></div>
+  <div id="sc-totals" class="sc-totals"></div>
+  <div class="sc-trust">
+   <div class="sc-trust-item"><div class="sc-trust-icon">${CHECK_GREEN}</div><span>SSL encrypted checkout</span></div>
+   <div class="sc-trust-item"><div class="sc-trust-icon">${CHECK_GREEN}</div><span>Payments secured by Stripe</span></div>
+   <div class="sc-trust-item"><div class="sc-trust-icon">${CHECK_GREEN}</div><span>Your data is protected</span></div>
+  </div>
+ </div>
+ <div class="sc-footer">
+  <a href="/policies/privacy-policy">Privacy policy</a>
+  <a href="/policies/refund-policy">Refund policy</a>
+  <a href="/policies/terms-of-service">Terms of service</a>
+  <a href="/policies/shipping-policy">Shipping policy</a>
+  <a href="/pages/contact">Contact</a>
+ </div>
+</div>
+<div class="sc-done" id="sc-done"><h2>Thank you for your order!</h2><p>You will receive a confirmation email shortly.</p></div>
+<div class="sc-empty" id="sc-empty" style="display:none"><p>Your cart is empty.</p></div>
+`;
+
+/* ── State ── */
+var cart=[],cfg=null,fmt={cur:"GBP",loc:"en-GB"},sJ=null,sK="",els=null,pe=null,cE=null,cC=null,exE=null,exEl=null,BN=false,lI=null;
+
+/* ── Helpers ── */
+function $(v,c){c=c||fmt.cur;return(v/100).toLocaleString(fmt.loc,{style:"currency",currency:c})}
+function sE(m){var e=document.getElementById("sc-err");if(e){e.textContent=m;e.style.display="block";e.scrollIntoView({behavior:"smooth",block:"center"})}}
+function cE2(){var e=document.getElementById("sc-err");if(e)e.style.display="none"}
+function sO(pi){try{sessionStorage.setItem("sc_order",JSON.stringify({id:pi,items:cart,total:tM()}))}catch(e){}}
+function sD(){var d=document.getElementById("sc-done");if(d)d.classList.add("show")}
+function sC(){return 0}/* always free */
+function tM(){var s=0;cart.forEach(function(i){s+=i.price*i.qty});return s+sC()}
+function rT(){var el=document.getElementById("sc-totals");if(!el)return;var sub=0;cart.forEach(function(i){sub+=i.price*i.qty});
+el.innerHTML='<div class="sc-total-row"><span>Subtotal</span><span>'+$(sub)+'</span></div><div class="sc-total-row"><span>Shipping</span><span>Free</span></div><div class="sc-total-row final"><span>Total</span><span>'+$(sub)+'</span></div>'}
+function rI(){var el=document.getElementById("sc-items");if(!el)return;el.innerHTML="";
+cart.forEach(function(i){var d=document.createElement("div");d.className="sc-item";
+var imgUrl=i.image||"";
+d.innerHTML='<div class="sc-item-img">'+(imgUrl?'<img src="'+imgUrl+'" alt="">':'')+'<div class="sc-item-badge">'+i.qty+'</div></div><div class="sc-item-info"><div class="sc-item-name">'+i.title+'</div>'+(i.variant?'<div class="sc-item-var">'+i.variant+'</div>':'')+'</div><div class="sc-item-price">'+$(i.price*i.qty)+'</div>';
+el.appendChild(d)})}
+function sEm(){document.getElementById("sc-empty").style.display="block";
+var l=document.querySelector(".sc-left");if(l)l.style.display="none";
+var r=document.querySelector(".sc-right");if(r)r.style.display="none"}
+function fC(sel,def){if(!sel)return;var cs=["GB","US","CA","AU","IE","NZ","DE","FR","ES","IT","NL","BE","AT","CH","SE","NO","DK","FI","PT","PL","CZ","RO","HU","BG","HR","SI","SK","LT","LV","EE","MT","CY","LU","GR","JP","KR","SG","HK","MY","PH","TH","IN","AE","SA","ZA","BR","MX","AR","CL","CO"];
+var nm={"GB":"United Kingdom","US":"United States","CA":"Canada","AU":"Australia","IE":"Ireland","NZ":"New Zealand","DE":"Germany","FR":"France","ES":"Spain","IT":"Italy","NL":"Netherlands","BE":"Belgium","AT":"Austria","CH":"Switzerland","SE":"Sweden","NO":"Norway","DK":"Denmark","FI":"Finland","PT":"Portugal","PL":"Poland","CZ":"Czech Republic","RO":"Romania","HU":"Hungary","BG":"Bulgaria","HR":"Croatia","SI":"Slovenia","SK":"Slovakia","LT":"Lithuania","LV":"Latvia","EE":"Estonia","MT":"Malta","CY":"Cyprus","LU":"Luxembourg","GR":"Greece","JP":"Japan","KR":"South Korea","SG":"Singapore","HK":"Hong Kong","MY":"Malaysia","PH":"Philippines","TH":"Thailand","IN":"India","AE":"United Arab Emirates","SA":"Saudi Arabia","ZA":"South Africa","BR":"Brazil","MX":"Mexico","AR":"Argentina","CL":"Chile","CO":"Colombia"};
+cs.forEach(function(c){var o=document.createElement("option");o.value=c;o.textContent=nm[c]||c;if(c===def)o.selected=true;sel.appendChild(o)})}
+
+/* ── Stripe ── */
+function lSJ(cb){if(sJ)return cb();if(document.querySelector('script[src*="js.stripe.com"]'))return setTimeout(function(){if(window.Stripe)cb()},200);
+var s=document.createElement("script");s.src="https://js.stripe.com/v3/";s.onload=cb;document.head.appendChild(s)}
+function iE(){if(!sJ)return;els=sJ.elements();
+var style={base:{fontSize:"14px",color:"#333","::placeholder":{color:"#aaa"}},invalid:{color:"#b91c1c"}};
+pe=els.create("cardNumber",{style:style});pe.mount("#sc-card-num");
+cE=els.create("cardExpiry",{style:style});cE.mount("#sc-card-exp");
+cC=els.create("cardCvc",{style:style});cC.mount("#sc-card-cvc")}
+function iEx(){if(!sJ||!cart.length)return;
+var amt=tM();if(amt<1)return;
+try{exE=sJ.elements({mode:"payment",amount:amt,currency:fmt.cur.toLowerCase(),paymentMethodTypes:["card"]});
+exEl=exE.create("expressCheckout",{buttonType:{applePay:"buy",googlePay:"buy"}});
+exEl.on("ready",function(e){if(!e.availablePaymentMethods)document.querySelector(".sc-express").style.display="none"});
+exEl.on("confirm",function(){handlePay(true)});
+exEl.mount("#sc-express-mount")}catch(e){document.querySelector(".sc-express").style.display="none"}}
+
+/* ── Config ── */
+function aC(c){if(!c)return;cfg=c;if(c.stripe_pk)sK=c.stripe_pk;if(c.currency){fmt.cur=c.currency;fmt.loc=c.locale||fmt.loc}}
+function lC(cb){var ck="sc_cfg_"+STORE;try{var c=JSON.parse(localStorage.getItem(ck));if(c&&Date.now()-c._t<36e5){aC(c);return cb()}}catch(e){}
+fetch(API+"/config?store="+STORE).then(function(r){return r.json()}).then(function(d){d._t=Date.now();try{localStorage.setItem(ck,JSON.stringify(d))}catch(e){}aC(d);cb()}).catch(function(){cb()})}
+
+/* ── Lead capture ── */
+var ldT=null;
+function sLd(){var em=(document.getElementById("sc-email")||{}).value;if(!em||!em.includes("@"))return;
+fetch(API+"/lead",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:em,store:STORE,items:cart,total:tM()})}).catch(function(){})}
+function schL(){clearTimeout(ldT);ldT=setTimeout(sLd,5e3)}
+
+/* ── Billing toggle ── */
+function bD(){var rows=document.querySelectorAll(".sc-bill-row");var bf=document.getElementById("sc-bill-fields");
+rows.forEach(function(r){r.addEventListener("click",function(){rows.forEach(function(x){x.classList.remove("active");x.querySelector("input").checked=false});
+r.classList.add("active");r.querySelector("input").checked=true;
+if(r.dataset.v==="diff"){bf.classList.add("show")}else{bf.classList.remove("show")}})})}
+
+/* ── Payment ── */
+function handlePay(isExpress){
+ var btn=document.getElementById("sc-pay");
+ if(!isExpress){btn.disabled=true;btn.innerHTML=LOCK_WHITE+' Processing...';}
+ cE2();
+ var em=(document.getElementById("sc-email")||{}).value||"";
+ if(!em){sE("Please enter your email.");if(!isExpress){btn.disabled=false;btn.innerHTML=LOCK_WHITE+' Pay now';}return}
+ var fn=(document.getElementById("sc-first")||{}).value||"";
+ var ln=(document.getElementById("sc-last")||{}).value||"";
+ var a1=(document.getElementById("sc-addr")||{}).value||"";
+ var ci=(document.getElementById("sc-city")||{}).value||"";
+ var zp=(document.getElementById("sc-zip")||{}).value||"";
+ var co=(document.getElementById("sc-country")||{}).value||COUNTRY;
+ var ph=(document.getElementById("sc-phone")||{}).value||"";
+ if(!fn||!ln||!a1||!ci||!zp){sE("Please fill in all required delivery fields.");if(!isExpress){btn.disabled=false;btn.innerHTML=LOCK_WHITE+' Pay now';}return}
+
+ var bd={email:em,name:fn+" "+ln,address:{line1:a1,line2:(document.getElementById("sc-addr2")||{}).value||"",city:ci,postal_code:zp,country:co},phone:ph,items:cart.map(function(i){return{title:i.title,qty:i.qty,price:i.price,variant_id:i.variant_id||""}}),store:STORE,currency:fmt.cur};
+
+ /* billing */
+ var bSame=document.getElementById("sc-bill-same");
+ if(bSame&&!bSame.checked){bd.billing={name:((document.getElementById("sc-bfirst")||{}).value||"")+" "+((document.getElementById("sc-blast")||{}).value||""),address:{line1:(document.getElementById("sc-baddr")||{}).value||"",line2:(document.getElementById("sc-baddr2")||{}).value||"",city:(document.getElementById("sc-bcity")||{}).value||"",postal_code:(document.getElementById("sc-bzip")||{}).value||"",country:(document.getElementById("sc-bcountry")||{}).value||co}}}
+
+ fetch(API+"/create-payment-intent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(bd)})
+ .then(function(r){return r.json()})
+ .then(function(d){
+  if(d.error){sE(d.error);if(!isExpress){btn.disabled=false;btn.innerHTML=LOCK_WHITE+' Pay now';}return}
+  lI=d;sO(d.id);
+  if(isExpress){
+   exE.submit({clientSecret:d.clientSecret}).then(function(r){if(r.error){sE(r.error.message)}else{sD()}})
+  }else{
+   sJ.confirmCardPayment(d.clientSecret,{payment_method:{card:pe,billing_details:{name:bd.billing?bd.billing.name:bd.name,email:em,address:bd.billing?bd.billing.address:bd.address}},return_url:window.location.href}).then(function(r){
+    if(r.error){sE(r.error.message);btn.disabled=false;btn.innerHTML=LOCK_WHITE+' Pay now'}
+    else if(r.paymentIntent&&r.paymentIntent.status==="succeeded"){sD()}
+    else if(r.paymentIntent&&r.paymentIntent.status==="requires_action"){/* 3DS handled by Stripe */}
+    else{btn.disabled=false;btn.innerHTML=LOCK_WHITE+' Pay now'}
+   })}
+ }).catch(function(e){sE("Something went wrong. Please try again.");if(!isExpress){btn.disabled=false;btn.innerHTML=LOCK_WHITE+' Pay now';}})}
+
+/* ── Return from 3DS ── */
+function chkReturn(){var u=new URLSearchParams(window.location.search);var pi=u.get("payment_intent");var cs=u.get("payment_intent_client_secret");
+if(pi&&cs&&sJ){sJ.retrievePaymentIntent(cs).then(function(r){if(r.paymentIntent&&r.paymentIntent.status==="succeeded")sD()})}}
+
+/* ── Init ── */
+function init(){
+ var params=new URLSearchParams(window.location.search);
+ var bnId=params.get("buy_now"),bnQty=parseInt(params.get("qty"))||1,bnHandle=params.get("handle");
+
+ fC(document.getElementById("sc-country"),COUNTRY);
+ fC(document.getElementById("sc-bcountry"),COUNTRY);
+ bD();
+
+ lC(function(){
+  if(bnId&&bnHandle){
+   BN=true;
+   fetch("/products/"+bnHandle+".js").then(function(r){return r.json()}).then(function(p){
+    var v=null;p.variants.forEach(function(x){if(String(x.id)===String(bnId))v=x});
+    if(!v&&p.variants.length)v=p.variants[0];
+    if(!v){sEm();return}
+    cart=[{title:p.title,price:v.price,qty:bnQty,image:p.images&&p.images[0]?p.images[0]:p.featured_image,variant:v.title!=="Default Title"?v.title:"",variant_id:v.id}];
+    rI();rT();startStripe()
+   }).catch(function(){sEm()})
+  }else{
+   fetch("/cart.js").then(function(r){return r.json()}).then(function(c){
+    if(!c.items||!c.items.length){sEm();return}
+    cart=c.items.map(function(i){return{title:i.title,price:i.price,qty:i.quantity,image:i.image,variant:i.variant_title||"",variant_id:i.variant_id}});
+    rI();rT();startStripe()
+   }).catch(function(){sEm()})
+  }
+ });
+
+ var emI=document.getElementById("sc-email");if(emI)emI.addEventListener("input",schL);
+ document.getElementById("sc-pay").addEventListener("click",function(){handlePay(false)});
+}
+
+function startStripe(){
+ if(!sK){sE("Payment system is not configured.");return}
+ lSJ(function(){sJ=window.Stripe(sK);iE();iEx();chkReturn()})}
+
+init();
+})();
